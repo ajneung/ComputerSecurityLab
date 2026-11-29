@@ -1,0 +1,40 @@
+# BSCS3114 Chapter 4 - NorthStar deployment server reachable over SSH
+#   ./start.sh            password login allowed   (Lab Part 1)
+#   ./start.sh hardened   key-only login           (Lab Part 2)
+name: ch04
+services:
+  server:
+    image: alpine:3.22
+    container_name: ch04-server
+    hostname: ns-deploy
+    environment:
+      - DEPLOY_PASS=${DEPLOY_PASS:?run ./start.sh}
+      - PASSWORD_AUTH=${PASSWORD_AUTH:-yes}
+      - FLAG_SSH=${FLAG_SSH:?run ./start.sh}
+    command:
+      - sh
+      - -c
+      - |
+        apk add -q openssh-server >/dev/null
+        adduser -D -s /bin/sh deploy && echo "deploy:$$DEPLOY_PASS" | chpasswd 2>/dev/null
+        echo "$$FLAG_SSH" > /home/deploy/flag.txt && chown deploy /home/deploy/flag.txt
+        mkdir -p /home/deploy/.ssh && chmod 700 /home/deploy/.ssh
+        cp /keys/authorized_keys /home/deploy/.ssh/ 2>/dev/null; chown -R deploy /home/deploy/.ssh
+        chmod 600 /home/deploy/.ssh/authorized_keys 2>/dev/null
+        cp /keys/host/ssh_host_* /etc/ssh/ && chmod 600 /etc/ssh/ssh_host_*_key
+        printf 'PermitRootLogin no\nPasswordAuthentication %s\nKbdInteractiveAuthentication no\nPubkeyAuthentication yes\n' "$$PASSWORD_AUTH" > /etc/ssh/sshd_config.d/lab.conf
+        echo "NorthStar deploy server ready (PasswordAuthentication $$PASSWORD_AUTH)"
+        exec /usr/sbin/sshd -D -e
+    volumes:
+      - ./keys:/keys:ro
+    networks:
+      labnet: { ipv4_address: 172.30.4.10 }
+
+networks:
+  labnet:
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.name: br-ch04
+    ipam:
+      config:
+        - subnet: 172.30.4.0/24
