@@ -1,0 +1,50 @@
+# BSCS3114 Chapter 1 - NorthStar Shop staff portal + simulated staff traffic
+#   Part 1 (HTTP):  ./start.sh            (writes .env with your personal FLAG, then docker compose up -d)
+#   Part 2 (HTTPS): ./start.sh tls        (needs certs/shop.crt + certs/shop.key)
+# The bridge is named br-ch01 so it can be sniffed from Kali: wireshark -i br-ch01
+name: ch01
+services:
+  shop:
+    image: python:3.13-slim
+    container_name: ch01-shop
+    command: ["python", "-u", "/app/shop.py"]
+    environment:
+      - TLS=${TLS:-0}
+      - ADMIN_PASS=${ADMIN_PASS:?run ./start.sh instead of docker compose up}
+      - TZ=ICT-7
+    volumes:
+      - ./app:/app:ro
+      - ./certs:/certs:ro
+    networks:
+      labnet:
+        ipv4_address: 172.30.1.10
+    restart: unless-stopped
+
+  staff:
+    image: python:3.13-slim
+    container_name: ch01-staff
+    command: ["python", "-u", "/app/staff_bot.py"]
+    environment:
+      - TLS=${TLS:-0}
+      - ADMIN_PASS=${ADMIN_PASS:?run ./start.sh instead of docker compose up}
+      - TZ=ICT-7
+      - TARGET=172.30.1.10
+    extra_hosts:
+      - "shop.northstar.test:172.30.1.10"
+    volumes:
+      - ./app:/app:ro
+      - ./certs:/certs:ro
+    depends_on: [shop]
+    networks:
+      labnet:
+        ipv4_address: 172.30.1.20
+    restart: unless-stopped
+
+networks:
+  labnet:
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.name: br-ch01
+    ipam:
+      config:
+        - subnet: 172.30.1.0/24

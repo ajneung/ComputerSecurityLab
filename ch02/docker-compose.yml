@@ -1,0 +1,51 @@
+# BSCS3114 Chapter 2 - NorthStar "legacy" servers (deliberately outdated / misconfigured)
+#   Before hardening : ./start.sh            (writes .env + your personal flags, then docker compose up -d)
+#   After hardening  : ./start.sh hardened
+# Scan from Kali:    nmap 172.30.2.0/24     (bridge br-ch02, Kali = 172.30.2.1)
+name: ch02
+services:
+  web:                      # outdated nginx, version disclosure, forgotten paths in robots.txt
+    image: nginx:1.18.0
+    container_name: ch02-web
+    volumes:
+      - ./legacy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./legacy/www:/usr/share/nginx/html:ro
+    networks:
+      labnet: { ipv4_address: 172.30.2.10 }
+
+  cache:                    # Redis without authentication, exposed to the whole network
+    image: redis:5.0.7
+    container_name: ch02-cache
+    environment:
+      - FLAG_REDIS=${FLAG_REDIS:?run ./start.sh}
+    command: ["sh", "-c", "redis-server --protected-mode no & sleep 2; redis-cli set flag \"$$FLAG_REDIS\" >/dev/null; redis-cli set orders:last NS-24053 >/dev/null; wait"]
+    networks:
+      labnet: { ipv4_address: 172.30.2.20 }
+
+  telnet:                   # remote admin over Telnet (cleartext)
+    image: alpine:3.20
+    container_name: ch02-telnet
+    hostname: ns-legacy-rtr
+    command: ["sh", "-c", "apk add -q busybox-extras && echo 'NorthStar legacy router - authorized use only' > /etc/issue && exec telnetd -F -p 23"]
+    networks:
+      labnet: { ipv4_address: 172.30.2.30 }
+
+  backdoor:                 # forgotten debug service on a high port
+    image: python:3.13-slim
+    container_name: ch02-debug
+    command: ["python", "-u", "/srv/debug_service.py"]
+    environment:
+      - FLAG_DEBUG=${FLAG_DEBUG:?run ./start.sh}
+    volumes:
+      - ./legacy/debug_service.py:/srv/debug_service.py:ro
+    networks:
+      labnet: { ipv4_address: 172.30.2.40 }
+
+networks:
+  labnet:
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.name: br-ch02
+    ipam:
+      config:
+        - subnet: 172.30.2.0/24

@@ -1,0 +1,8 @@
+# generated per student
+.env
+ch01/certs/*.key
+ch01/certs/*.crt
+ch01/ctf/*.pcapng
+ch02/legacy/www/backup-2024/README.txt
+# instructor-only material never goes to the public repository
+**/instructor/
