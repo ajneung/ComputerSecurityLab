@@ -18,11 +18,11 @@ docker run -d --name ctf-ftpd --network $NET --ip 172.30.1.50 -e FLAG_FTP="$FLAG
   sh -c "pip install -q pyftpdlib && python -u /x/ctf_actors.py ftpserver" >/dev/null
 sleep 15
 echo "[2/3] recording 45 seconds of office traffic ..."
-sudo tshark -i br-ch01 -a duration:45 -w "/tmp/$OUT" -q &
+rm -f "$OUT"
+tshark -i br-ch01 -a duration:45 -w "$OUT" -q 2>/dev/null &
 CAP=$!
 sleep 2
 docker run -d --name ctf-ftpc --network $NET --ip 172.30.1.30 -v "$PWD":/x:ro $IMG python -u /x/ctf_actors.py ftpclient >/dev/null
 docker run -d --name ctf-dns  --network $NET --ip 172.30.1.40 -e FLAG_DNS="$FLAG_DNS" -v "$PWD":/x:ro $IMG python -u /x/ctf_actors.py dnsexfil >/dev/null
 wait $CAP
-sudo cp "/tmp/$OUT" "$OUT" && sudo chown "$USER:$USER" "$OUT"
 echo "[3/3] done: $(pwd)/$OUT  ($(capinfos -c -M "$OUT" | awk -F: '/Number of packets/{gsub(/ /,"",$2);print $2}') packets)"

@@ -13,9 +13,11 @@ Old DB dumps were moved off this server.
 Ticket NS-OPS-117 closed by: it-admin
 $FLAG_ROBOTS
 TXT
+# stop every container of this lab (legacy and hardened) before switching
+docker compose down --remove-orphans >/dev/null 2>&1 || true
 docker compose -f docker-compose.yml -f hardened.yml down --remove-orphans >/dev/null 2>&1 || true
 if [[ "${1:-}" == "hardened" ]]; then
-  docker compose -f docker-compose.yml -f hardened.yml up -d
+  docker compose -f docker-compose.yml -f hardened.yml up -d --remove-orphans
 else
   docker compose up -d
 fi
