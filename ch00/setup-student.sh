@@ -16,13 +16,18 @@ echo "$SID" > "$HOME/.bscs3114/sid"
 
 NEW="kali-$SID"
 OLD="$(hostname)"
+
+# map both names first so sudo can still resolve the host name during the change
+set_hosts() {
+  if grep -qE '^127\.0\.1\.1[[:space:]]' /etc/hosts; then
+    sudo sed -i -E "s/^127\.0\.1\.1[[:space:]].*/127.0.1.1\t$1/" /etc/hosts
+  else
+    printf '127.0.1.1\t%s\n' "$1" | sudo tee -a /etc/hosts >/dev/null
+  fi
+}
+set_hosts "$NEW $OLD"
 sudo hostnamectl set-hostname "$NEW"
-# keep sudo and local name resolution working with the new name
-if grep -qE "^127\.0\.1\.1\s" /etc/hosts; then
-  sudo sed -i -E "s/^127\.0\.1\.1\s.*/127.0.1.1\t$NEW/" /etc/hosts
-else
-  echo -e "127.0.1.1\t$NEW" | sudo tee -a /etc/hosts >/dev/null
-fi
+set_hosts "$NEW"
 
 echo "student ID : $SID"
 echo "hostname   : $OLD -> $NEW"
