@@ -1,0 +1,25 @@
+# BSCS3114 Chapter 13 (Capstone) - NorthStar Shop assessment target (stdlib only, no build)
+#   ./start.sh         run it (writes .env with your two personal flags)
+# Reach it from Kali at:  http://172.30.13.10   (bridge br-ch13, Kali = 172.30.13.1)
+name: ch13
+services:
+  web:
+    image: python:3.13-slim
+    container_name: ch13-web
+    command: ["python", "/app/app.py"]
+    environment:
+      - FLAG_FOOTHOLD=${FLAG_FOOTHOLD:?run ./start.sh}
+      - FLAG_CROWN=${FLAG_CROWN:?run ./start.sh}
+    volumes:
+      - ./app.py:/app/app.py:ro
+    networks:
+      labnet: { ipv4_address: 172.30.13.10 }
+
+networks:
+  labnet:
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.name: br-ch13
+    ipam:
+      config:
+        - subnet: 172.30.13.0/24

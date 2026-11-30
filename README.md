@@ -36,6 +36,7 @@ cd ~/bscs3114-labs && git pull
 | `ch10/` | การตรวจจับการบุกรุกและการตอบสนองเหตุการณ์ | `./setup.sh` แล้ววิเคราะห์ `logs/`; `python3 detect.py bruteforce logs/auth.log` |
 | (บท 11) | มัลแวร์และแรนซัมแวร์ | บทเรียน**ทฤษฎีและการป้องกัน** — ไม่มีแล็บปฏิบัติ (เพื่อความปลอดภัย) |
 | `ch12/` | กฎหมาย จริยธรรม และนิติวิทยาศาสตร์ดิจิทัล | `./setup.sh` แล้วตรวจหลักฐาน: `sha256sum -c evidence/manifest.sha256`, `./carve.sh evidence/photo_exhibit.jpg` |
+| `ch13/` | โครงการตรวจประเมิน NorthStar (Capstone Mini-Pentest) | `./start.sh` แล้วทำ assessment ที่ `http://172.30.13.10` (recon→SQLi→LFI) + เขียนรายงาน |
 
 FLAG ของแต่ละคนคำนวณจากรหัสนักศึกษาและหมายเลขเครื่อง (machine-id) จึงไม่ซ้ำกัน
 
