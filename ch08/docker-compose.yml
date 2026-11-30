@@ -1,0 +1,21 @@
+# BSCS3114 Chapter 8 - NorthStar Shop vulnerable storefront
+#   ./start.sh            run the app (writes .env with your personal FLAG)
+# Reach it from Kali at:  http://172.30.8.10   (bridge br-ch08, Kali = 172.30.8.1)
+name: ch08
+services:
+  web:
+    build: .
+    container_name: ch08-web
+    environment:
+      - FLAG_SQLI=${FLAG_SQLI:?run ./start.sh}
+    networks:
+      labnet: { ipv4_address: 172.30.8.10 }
+
+networks:
+  labnet:
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.name: br-ch08
+    ipam:
+      config:
+        - subnet: 172.30.8.0/24
