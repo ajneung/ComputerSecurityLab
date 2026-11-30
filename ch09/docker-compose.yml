@@ -1,0 +1,37 @@
+# BSCS3114 Chapter 9 - NorthStar "flat" network (no segmentation)
+#   ./start.sh         bring the flat network up (everything reachable from everywhere)
+#   ./start.sh stop    tear it down
+# Scan from Kali:   nmap 172.30.9.0/24    (bridge br-ch09, Kali = 172.30.9.1)
+# Part 2 enforces segmentation with a host firewall (see firewall.sh / the guide).
+name: ch09
+services:
+  web:                      # public-facing storefront (nginx)
+    image: nginx:1.27-alpine
+    container_name: ch09-web
+    networks:
+      edge: { ipv4_address: 172.30.9.10 }
+
+  db:                       # internal cache/db that should NOT be public - but here it is
+    image: redis:7.4-alpine
+    container_name: ch09-db
+    environment:
+      - FLAG_LATERAL=${FLAG_LATERAL:?run ./start.sh}
+    command: ["sh","-c","redis-server --protected-mode no & sleep 2; redis-cli set flag \"$$FLAG_LATERAL\" >/dev/null; redis-cli set note 'internal cache - do not expose' >/dev/null; wait"]
+    networks:
+      edge: { ipv4_address: 172.30.9.20 }
+
+  files:                    # internal backup/file host with a sensitive file
+    image: python:3.13-slim
+    container_name: ch09-files
+    command: ["sh","-c","mkdir -p /srv && printf 'NorthStar payroll backup - CONFIDENTIAL\\n' > /srv/payroll.txt && cd /srv && python -m http.server 8080"]
+    networks:
+      edge: { ipv4_address: 172.30.9.30 }
+
+networks:
+  edge:
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.name: br-ch09
+    ipam:
+      config:
+        - subnet: 172.30.9.0/24
