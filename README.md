@@ -34,6 +34,7 @@ cd ~/bscs3114-labs && git pull
 | `ch08/` | ความมั่นคงปลอดภัยของเว็บแอปพลิเคชัน | `./start.sh` แล้วโจมตีที่ `http://172.30.8.10` (SQLi/XSS/IDOR/Command Injection) |
 | `ch09/` | ความมั่นคงปลอดภัยเครือข่ายและการแบ่งส่วน | `./start.sh` แล้ว `nmap 172.30.9.10-30`; บังคับการแบ่งส่วนด้วย `sudo ./firewall.sh deny` |
 | `ch10/` | การตรวจจับการบุกรุกและการตอบสนองเหตุการณ์ | `./setup.sh` แล้ววิเคราะห์ `logs/`; `python3 detect.py bruteforce logs/auth.log` |
+| `ch11/` | มัลแวร์และแรนซัมแวร์ (การวิเคราะห์เชิงป้องกัน) | `./setup.sh` แล้ว `python3 analyze.py ioc samples/suspicious.bin`; กู้คืนด้วย `./restore.sh` |
 
 FLAG ของแต่ละคนคำนวณจากรหัสนักศึกษาและหมายเลขเครื่อง (machine-id) จึงไม่ซ้ำกัน
 
